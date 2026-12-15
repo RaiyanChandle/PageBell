@@ -1,0 +1,93 @@
+services:
+  init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["npx", "tsx", "src/server/bootstrap/run-init.ts"]
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      SAMPLE_ORIGIN: ${SAMPLE_ORIGIN:-http://127.0.0.1:8080}
+      SEED_SAMPLE: ${SEED_SAMPLE:-true}
+      SITE_TIMEZONE: ${SITE_TIMEZONE:-America/Los_Angeles}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+      APP_SECRET: ${APP_SECRET}
+      DB_PATH: /data/pagebell.sqlite
+      MODEL_DIR: /opt/models
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - pagebell_data:/data
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      SAMPLE_ORIGIN: ${SAMPLE_ORIGIN:-http://127.0.0.1:8080}
+      SEED_SAMPLE: ${SEED_SAMPLE:-true}
+      SITE_TIMEZONE: ${SITE_TIMEZONE:-America/Los_Angeles}
+      APP_SECRET: ${APP_SECRET}
+      DB_PATH: /data/pagebell.sqlite
+      MODEL_DIR: /opt/models
+      RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.25}
+      USD_INPUT_PER_M: ${USD_INPUT_PER_M:-0.30}
+      USD_CACHED_PER_M: ${USD_CACHED_PER_M:-0.03}
+      USD_OUTPUT_PER_M: ${USD_OUTPUT_PER_M:-2.50}
+      PRICE_AS_OF: ${PRICE_AS_OF:-2026-12-14}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - pagebell_data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["npx", "tsx", "src/worker/index.ts"]
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      APP_SECRET: ${APP_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      DB_PATH: /data/pagebell.sqlite
+      MODEL_DIR: /opt/models
+      RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.25}
+      USD_INPUT_PER_M: ${USD_INPUT_PER_M:-0.30}
+      USD_CACHED_PER_M: ${USD_CACHED_PER_M:-0.03}
+      USD_OUTPUT_PER_M: ${USD_OUTPUT_PER_M:-2.50}
+      PRICE_AS_OF: ${PRICE_AS_OF:-2026-12-14}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - pagebell_data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  shop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "sample/shop/server.mjs"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SHOP_HOST: 0.0.0.0
+      SHOP_PORT: 8080
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pagebell_data:
