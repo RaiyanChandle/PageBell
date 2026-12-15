@@ -1,0 +1,47 @@
+{
+  "name": "pagebell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted, embeddable AI customer support platform for one small business.",
+  "scripts": {
+    "dev": "next dev",
+    "build:widget": "esbuild widget/src/index.ts --bundle --format=iife --platform=browser --target=es2020 --minify --outfile=public/widget.js",
+    "build": "npm run build:widget && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "echo \"E2E suite will be added on Day 4 (T44)\"",
+    "test:live": "echo \"Live Gemini smoke test (requires explicit opt-in)\"",
+    "db:migrate": "tsx src/server/db/migrate.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "argon2": "^0.45.3",
+    "better-sqlite3": "11.9.1",
+    "dotenv": "^18.0.10",
+    "next": "15.5.29",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "server-only": "0.0.1",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "22.14.0",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "autoprefixer": "10.4.21",
+    "esbuild": "0.25.2",
+    "eslint": "9.23.0",
+    "eslint-config-next": "15.5.29",
+    "postcss": "8.5.3",
+    "tailwindcss": "3.4.17",
+    "tsx": "4.19.3",
+    "typescript": "5.8.2",
+    "vitest": "3.1.1"
+  }
+}
