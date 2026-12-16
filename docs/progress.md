@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [Tasks](task.md) · [Coverage](coverage.md)
 
-**Current state** Day 2 (15 Dec 2026) complete except the live browser accessibility check in [T25](task.md#t25-finish-the-embeddable-experience) (pending Chrome remote debugging / Compose restart). Next task is Day 3 [T31](task.md#t31-protect-the-owner-console).
+**Current state** Day 3 (16 Dec 2026) complete except the live two-browser 10-reply Compose latency measurement in [T33](task.md#t33-complete-human-control-in-both-directions) (pending Docker Desktop & browser run in [T45](task.md#t45-run-the-reviewer-journeys)). Next task is Day 4 [T41](task.md#t41-harden-the-deployment).
 
 ## Daily status
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 14 Dec 2026 | [T11](task.md#t11-set-up-the-repository-and-build-checks) through [T16](task.md#t16-write-the-monday-report) | Complete | Day 1 checks & live trace logged | [2026-12-14.md](reports/2026-12-14.md) (awaiting hours confirmation) | Pending |
 | 15 Dec 2026 | [T21](task.md#t21-build-the-local-vector-pipeline) through [T27](task.md#t27-write-the-tuesday-report) | Complete (T25 browser check pending) | T21–T26 tests & live calibration logged | [2026-12-15.md](reports/2026-12-15.md) (awaiting hours confirmation) | Pending |
-| 16 Dec 2026 | [T31](task.md#t31-protect-the-owner-console) through [T37](task.md#t37-write-the-wednesday-report) | Not started | None | Missing | Unconfirmed |
+| 16 Dec 2026 | [T31](task.md#t31-protect-the-owner-console) through [T37](task.md#t37-write-the-wednesday-report) | Complete (T33 live 10-reply Compose latency pending) | T31–T36 unit/integration & build logged | [2026-12-16.md](reports/2026-12-16.md) (awaiting hours confirmation) | Pending |
 | 17 Dec 2026 | [T41](task.md#t41-harden-the-deployment) through [T46](task.md#t46-write-the-thursday-report) | Not started | None | Missing | Unconfirmed |
 | 18 Dec 2026 | [T51](task.md#t51-challenge-every-safety-claim) through [T56](task.md#t56-write-the-friday-report-and-close-the-week) | Not started | None | Missing | Unconfirmed |
 
@@ -31,6 +31,8 @@ Append one row per meaningful check. Use actual dates and a build ID or commit i
 | 15 Dec 2026 | T23, T24, V07, V08 | `npx tsx scripts/calibrate-retrieval.ts`, `npx tsx scripts/verify-day2-live.ts`, `vitest run tests/unit/day2-grounding.test.ts` | Passed: calibrated threshold `0.25`; live `gemini-3.5-flash-lite` answered puncture (`$18`, `Service prices`, score `0.2916`), friend pickup (`Repair policies` Page 2, score `0.6696`), abstained on brake pad (`0.5339` -> `waiting` + gap); local abstention & explicit human intent verified (2/2) | `scripts/calibrate-retrieval.ts`, `scripts/verify-day2-live.ts`, `tests/unit/day2-grounding.test.ts` | Verified |
 | 15 Dec 2026 | T25, T26, V02, V04 | `npm run typecheck && npm run lint && npm test && npm run build` | Passed: 8/8 test files (18/18 tests), `public/widget.js` (`18.7kb`) with handover, restart, history, backoff & 410 recovery; browser visual/keyboard check pending Chrome remote debugging | `widget/src/index.ts`, `src/server/widget/handover.ts` | Run browser check when Chrome debugging is available |
 | 15 Dec 2026 | T27, V17 | Created `docs/reports/2026-12-15.md` | Drafted Tuesday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-15.md` | Candidate review & Day 3 T31 |
+| 16 Dec 2026 | T31–T36, V09–V13 | `npm run typecheck && npm run lint && npm test && npm run build` | Passed: 9/9 test files (20/20 tests including `day3-owner.test.ts`), all 27 App Router routes built; live 10-reply Compose latency check pending Docker/browser | `src/components/console/`, `src/app/api/owner/`, `tests/unit/day3-owner.test.ts` | Run live Compose latency & browser checks in Day 4 |
+| 16 Dec 2026 | T37, V17 | Created `docs/reports/2026-12-16.md` | Drafted Wednesday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-16.md` | Candidate review & Day 4 T41 |
 
 ## Blockers and carryover
 
