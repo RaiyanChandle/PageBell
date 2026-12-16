@@ -181,7 +181,7 @@ A signed-in owner can find and answer a waiting visitor, publish a new fact, con
 
 ### T31 Protect the owner console
 
-- [ ] Build login, logout, throttling, session expiry, CSRF checks, access middleware and the responsive console shell. Protect all private API routes and feeds independently.
+- [x] Build login, logout, throttling, session expiry, CSRF checks, access middleware and the responsive console shell. Protect all private API routes and feeds independently.
 
 **Evidence**  
 Save passing unauthorized, cross-site and sign-out cases, including another tab and direct API access.
@@ -192,7 +192,7 @@ Save passing unauthorized, cross-site and sign-out cases, including another tab 
 
 ### T32 Build the searchable inbox
 
-- [ ] Show waiting reasons and live counts, searchable transcripts, source snapshots, filters, pagination, message anchors and empty or error states. Reconnect without losing the owner’s place.
+- [x] Show waiting reasons and live counts, searchable transcripts, source snapshots, filters, pagination, message anchors and empty or error states. Reconnect without losing the owner’s place.
 
 **Evidence**  
 Find an older message among more than 50, follow a citation and observe a new request without refresh. Save search and isolation checks.
@@ -214,7 +214,7 @@ Record a real owner reply reaching a second browser within two seconds. Verify n
 
 ### T34 Give owners control of knowledge
 
-- [ ] Build list, inspect, create, edit, replace, retry and retire screens. Show publication status, prior live revision, extraction warnings and correction actions.
+- [x] Build list, inspect, create, edit, replace, retry and retire screens. Show publication status, prior live revision, extraction warnings and correction actions.
 
 **Evidence**  
 Complete the helmet scenario from the console, add pasted facts and a new PDF and save evidence of a rejected file and valid recovery.
@@ -225,7 +225,7 @@ Complete the helmet scenario from the console, add pasted facts and a new PDF an
 
 ### T35 Ship appearance and origin settings
 
-- [ ] Build preview, validation, exact origin editing, revocation, timezone and one-click tag copy with manual fallback. Generate the real public origin and site key.
+- [x] Build preview, validation, exact origin editing, revocation, timezone and one-click tag copy with manual fallback. Generate the real public origin and site key.
 
 **Evidence**  
 Save a theme, add a second origin and revoke it during a session. Record that the denied host shows no launcher after reload and old credentials fail.
@@ -236,7 +236,7 @@ Save a theme, add a second origin and revoke it during a session. Record that th
 
 ### T36 Build usage and unanswered views
 
-- [ ] Wire the call ledger into sender and token totals, estimates and incomplete call indicators. Add date filters, gap reasons, search, transcript jump, resolve and reopen.
+- [x] Wire the call ledger into sender and token totals, estimates and incomplete call indicators. Add date filters, gap reasons, search, transcript jump, resolve and reopen.
 
 **Evidence**  
 Reconcile a known dataset with the UI, including zero calls and partial costs. Resolve a gap after publishing an FAQ without changing historical totals.
@@ -247,7 +247,7 @@ Reconcile a known dataset with the UI, including zero calls and partial costs. R
 
 ### T37 Write the Wednesday report
 
-- [ ] Describe the console tasks actually completed, observed reply timing, unresolved handover issues and Thursday’s security and packaging work.
+- [x] Describe the console tasks actually completed, observed reply timing, unresolved handover issues and Thursday’s security and packaging work.
 
 **Evidence**  
 Create `docs/reports/2026-12-16.md` and update the progress record.

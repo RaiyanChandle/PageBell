@@ -1,0 +1,334 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createSseParser } from "@/core/sse";
+import { ConsoleApiError, ownerFetch } from "./api";
+import { LoginView, type OwnerIdentity } from "./LoginView";
+import { InboxTab } from "./InboxTab";
+import { KnowledgeTab } from "./KnowledgeTab";
+import { UsageTab } from "./UsageTab";
+import { SettingsTab } from "./SettingsTab";
+
+type TabId = "inbox" | "knowledge" | "usage" | "settings";
+
+interface StatusData {
+  ready: boolean;
+  migrationVersion: string | null;
+  worker: {
+    fresh: boolean;
+    state: string;
+    safeErrorCode: string | null;
+  };
+  index: {
+    published: number;
+    indexing: number;
+    failed: number;
+  };
+  provider: {
+    lastOutcome: string | null;
+  };
+}
+
+export function ConsoleApp() {
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [owner, setOwner] = useState<OwnerIdentity | null>(null);
+  const [csrfToken, setCsrfToken] = useState<string>("");
+  const [signedOutMsg, setSignedOutMsg] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<TabId>("inbox");
+  const [timezone, setTimezone] = useState("America/Los_Angeles");
+  const [waitingCount, setWaitingCount] = useState(0);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [aroundMessageId, setAroundMessageId] = useState<string | null>(null);
+  const [refreshSignal, setRefreshSignal] = useState(0);
+
+  const [statusData, setStatusData] = useState<StatusData | null>(null);
+  const [showStatus, setShowStatus] = useState(false);
+
+  const eventCursorRef = useRef("0");
+
+  const handleUnauthorized = useCallback((msg = "Your session expired. Please sign in again.") => {
+    setOwner(null);
+    setCsrfToken("");
+    setSelectedConversationId(null);
+    setSignedOutMsg(msg);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function check() {
+      try {
+        const res = await ownerFetch<{ owner: OwnerIdentity; csrfToken: string }>("/api/owner/session");
+        if (!cancelled) {
+          setOwner(res.owner);
+          setCsrfToken(res.csrfToken);
+        }
+      } catch {
+        if (!cancelled) {
+          setOwner(null);
+        }
+      } finally {
+        if (!cancelled) setCheckingSession(false);
+      }
+    }
+    void check();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadStatus = useCallback(async () => {
+    if (!owner) return;
+    try {
+      const s = await ownerFetch<StatusData>("/api/owner/status");
+      setStatusData(s);
+    } catch (err) {
+      if (err instanceof ConsoleApiError && err.status === 401) {
+        handleUnauthorized();
+      }
+    }
+  }, [owner, handleUnauthorized]);
+
+  useEffect(() => {
+    if (!owner) return;
+    void loadStatus();
+    const timer = setInterval(() => void loadStatus(), 15_000);
+    return () => clearInterval(timer);
+  }, [owner, loadStatus]);
+
+  // Site-scoped owner SSE stream
+  useEffect(() => {
+    if (!owner) return;
+    let closed = false;
+    let abort = new AbortController();
+    let attempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    async function connect() {
+      if (closed) return;
+      abort = new AbortController();
+      try {
+        const res = await fetch(`/api/owner/events?after=${encodeURIComponent(eventCursorRef.current)}`, {
+          credentials: "same-origin",
+          signal: abort.signal,
+        });
+        if (res.status === 401 || res.status === 403) {
+          handleUnauthorized();
+          return;
+        }
+        if (res.status === 410) {
+          eventCursorRef.current = "0";
+          setRefreshSignal((n) => n + 1);
+          return;
+        }
+        if (!res.ok || !res.body) {
+          throw new Error("Stream failed");
+        }
+
+        attempt = 0;
+        const reader = res.body.getReader();
+        const parser = createSseParser((frame) => {
+          if (frame.id) eventCursorRef.current = frame.id;
+          if (frame.event === "access.revoked") {
+            handleUnauthorized();
+            return;
+          }
+          if (
+            frame.event === "message.saved" ||
+            frame.event === "thread.changed" ||
+            frame.event === "article.changed" ||
+            frame.event === "gap.changed" ||
+            frame.event === "settings.changed"
+          ) {
+            setRefreshSignal((n) => n + 1);
+          }
+        });
+
+        while (!closed) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) parser.push(value);
+        }
+        parser.end();
+      } catch {
+        if (closed || abort.signal.aborted) return;
+        const delays = [500, 1000, 2000, 4000, 8000];
+        const delay = delays[Math.min(attempt, delays.length - 1)]!;
+        attempt += 1;
+        retryTimer = setTimeout(() => void connect(), delay);
+      }
+    }
+
+    void connect();
+    return () => {
+      closed = true;
+      abort.abort();
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [owner, handleUnauthorized]);
+
+  async function handleLogout() {
+    try {
+      await ownerFetch("/api/owner/logout", {
+        method: "POST",
+        csrfToken,
+      });
+    } catch {
+      // clear local state regardless
+    }
+    setOwner(null);
+    setCsrfToken("");
+    setSelectedConversationId(null);
+    setSignedOutMsg("You have signed out.");
+  }
+
+  if (checkingSession) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+        <p className="text-sm text-slate-500">Checking session…</p>
+      </main>
+    );
+  }
+
+  if (!owner) {
+    return (
+      <LoginView
+        signedOutMessage={signedOutMsg}
+        onSuccess={(own, token) => {
+          setSignedOutMsg(null);
+          setOwner(own);
+          setCsrfToken(token);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-6">
+            <span className="text-sm font-semibold tracking-tight text-slate-900">PageBell</span>
+            <nav aria-label="Console navigation" className="flex items-center gap-1">
+              {(
+                [
+                  { id: "inbox", label: `Inbox${waitingCount > 0 ? ` (${waitingCount})` : ""}` },
+                  { id: "knowledge", label: "Knowledge" },
+                  { id: "usage", label: "Usage" },
+                  { id: "settings", label: "Settings" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                    activeTab === tab.id
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="relative flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowStatus((v) => !v)}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                statusData?.ready
+                  ? "bg-emerald-50 text-emerald-800"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              {statusData?.ready ? "Service ready" : "Service degraded"}
+            </button>
+            <span className="hidden text-xs text-slate-500 sm:inline">{owner.email}</span>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Sign out
+            </button>
+
+            {showStatus && statusData && (
+              <div className="absolute right-0 top-10 z-30 w-72 rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-lg">
+                <p className="font-semibold text-slate-900">System status</p>
+                <dl className="mt-2 space-y-1 text-slate-600">
+                  <div className="flex justify-between">
+                    <dt>Schema</dt>
+                    <dd>{statusData.migrationVersion ?? "unknown"}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Worker</dt>
+                    <dd>{statusData.worker.fresh ? statusData.worker.state : "stale"}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Index</dt>
+                    <dd>
+                      {statusData.index.published} published, {statusData.index.indexing} indexing
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Last provider outcome</dt>
+                    <dd>{statusData.provider.lastOutcome ?? "none"}</dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {activeTab === "inbox" && (
+        <InboxTab
+          csrfToken={csrfToken}
+          timezone={timezone}
+          selectedConversationId={selectedConversationId}
+          aroundMessageId={aroundMessageId}
+          refreshSignal={refreshSignal}
+          onSelectConversation={(id, msgId) => {
+            setSelectedConversationId(id);
+            setAroundMessageId(msgId ?? null);
+          }}
+          onCountsChange={setWaitingCount}
+          onUnauthorized={() => handleUnauthorized()}
+        />
+      )}
+
+      {activeTab === "knowledge" && (
+        <KnowledgeTab
+          csrfToken={csrfToken}
+          timezone={timezone}
+          refreshSignal={refreshSignal}
+          onUnauthorized={() => handleUnauthorized()}
+        />
+      )}
+
+      {activeTab === "usage" && (
+        <UsageTab
+          csrfToken={csrfToken}
+          refreshSignal={refreshSignal}
+          onJumpToConversation={(convId, msgId) => {
+            setSelectedConversationId(convId);
+            setAroundMessageId(msgId);
+            setActiveTab("inbox");
+          }}
+          onUnauthorized={() => handleUnauthorized()}
+        />
+      )}
+
+      {activeTab === "settings" && (
+        <SettingsTab
+          csrfToken={csrfToken}
+          onTimezoneChange={setTimezone}
+          onUnauthorized={() => handleUnauthorized()}
+        />
+      )}
+    </div>
+  );
+}
