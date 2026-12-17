@@ -233,27 +233,27 @@ export function KnowledgeTab(props: {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] grid-cols-1 lg:grid-cols-12">
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
       {/* Left List */}
-      <section className="border-slate-200 bg-white lg:col-span-5 lg:border-r">
-        <div className="flex items-center justify-between border-b border-slate-200 p-3">
-          <h2 className="text-sm font-semibold text-slate-900">Knowledge articles</h2>
+      <section className="border-stone-300 bg-white lg:col-span-5 lg:border-r">
+        <div className="flex items-center justify-between border-b border-stone-300 p-3">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-stone-900">Knowledge articles</h2>
           <button
             type="button"
             onClick={startNew}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+            className="border border-orange-800 bg-orange-700 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-white hover:bg-orange-800"
           >
             Add article
           </button>
         </div>
 
-        <div className="border-b border-slate-200 p-3 space-y-2">
+        <div className="border-b border-stone-300 p-3 space-y-2">
           <input
             type="search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Filter by title…"
-            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+            className="w-full border border-stone-400 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none"
           />
           <div className="flex flex-wrap gap-1.5">
             {(["all", "published", "indexing", "failed", "retired"] as const).map((s) => (
@@ -261,10 +261,10 @@ export function KnowledgeTab(props: {
                 key={s}
                 type="button"
                 onClick={() => setStatusFilter(s)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize ${
+                className={`border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
                   statusFilter === s
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "border-orange-800 bg-orange-700 text-white"
+                    : "border-stone-300 bg-stone-100 text-stone-700 hover:border-orange-500"
                 }`}
               >
                 {s}
@@ -316,13 +316,13 @@ export function KnowledgeTab(props: {
       </section>
 
       {/* Right Editor / Inspector */}
-      <section className="bg-slate-50 p-5 lg:col-span-7">
+      <section className="bg-stone-100 p-5 lg:col-span-7">
         {!showCreate && !detail ? (
-          <div className="flex h-full items-center justify-center text-sm text-slate-500">
+          <div className="flex h-full items-center justify-center text-sm text-stone-500">
             Select an article to inspect or edit, or click Add article.
           </div>
         ) : (
-          <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mx-auto max-w-2xl border border-stone-300 bg-white p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-slate-900">
                 {showCreate ? "Add knowledge article" : detail?.revisions[0]?.title}
@@ -488,7 +488,7 @@ export function KnowledgeTab(props: {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="border border-orange-800 bg-orange-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-orange-800 disabled:opacity-50"
                 >
                   {submitting
                     ? "Saving…"

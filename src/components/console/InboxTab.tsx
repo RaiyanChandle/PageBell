@@ -242,15 +242,15 @@ export function InboxTab(props: {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] grid-cols-1 lg:grid-cols-12">
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
       {/* List Pane */}
       <section
         aria-label="Conversations"
-        className={`border-slate-200 bg-white lg:col-span-4 lg:border-r ${
+        className={`border-stone-300 bg-white lg:col-span-4 lg:border-r ${
           props.selectedConversationId ? "hidden lg:block" : "block"
         }`}
       >
-        <div className="border-b border-slate-200 p-3">
+        <div className="border-b border-stone-300 p-3">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <input
               type="search"
@@ -258,11 +258,11 @@ export function InboxTab(props: {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search messages…"
               aria-label="Search messages"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="w-full border border-stone-400 px-3 py-1.5 text-sm text-stone-900 focus:border-orange-600 focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="border border-stone-400 bg-stone-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-800 hover:border-orange-600 hover:text-orange-800"
             >
               Search
             </button>
@@ -277,10 +277,10 @@ export function InboxTab(props: {
                   key={st}
                   type="button"
                   onClick={() => setStateFilter(st)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                  className={`border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
                     active
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "border-orange-800 bg-orange-700 text-white"
+                      : "border-stone-300 bg-stone-100 text-stone-700 hover:border-orange-500"
                   }`}
                 >
                   {st === "all" ? "All" : STATE_LABELS[st]} ({count})
@@ -346,24 +346,24 @@ export function InboxTab(props: {
                 key={c.id}
                 type="button"
                 onClick={() => props.onSelectConversation(c.id, c.matchedMessageId)}
-                className={`block w-full px-4 py-3 text-left hover:bg-slate-50 ${
-                  selected ? "bg-slate-100" : ""
+                className={`block w-full border-l-4 px-4 py-3 text-left hover:bg-stone-50 ${
+                  selected ? "border-orange-600 bg-orange-50/70" : "border-transparent"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-800">
+                  <span className="border border-stone-300 bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-stone-800">
                     {STATE_LABELS[c.state]}
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-stone-500">
                     {formatLocalTime(c.lastMessageAt, props.timezone)}
                   </span>
                 </div>
                 {c.waitingReason && (
-                  <p className="mt-1 text-[11px] font-medium text-amber-800">
+                  <p className="mt-1 text-[11px] font-semibold text-orange-800">
                     {REASON_LABELS[c.waitingReason] ?? c.waitingReason}
                   </p>
                 )}
-                <p className="mt-1 line-clamp-2 text-xs text-slate-700">
+                <p className="mt-1 line-clamp-2 text-xs text-stone-700">
                   {c.excerpt || "(No text)"}
                 </p>
               </button>
@@ -432,7 +432,7 @@ export function InboxTab(props: {
                     type="button"
                     disabled={actionBusy}
                     onClick={() => void handleControl("take")}
-                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="border border-orange-800 bg-orange-700 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-white hover:bg-orange-800 disabled:opacity-50"
                   >
                     Take over
                   </button>
@@ -442,7 +442,7 @@ export function InboxTab(props: {
                     type="button"
                     disabled={actionBusy}
                     onClick={() => void handleControl("return")}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    className="border border-stone-400 bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-800 hover:border-orange-600 disabled:opacity-50"
                   >
                     Return to AI
                   </button>
@@ -452,7 +452,7 @@ export function InboxTab(props: {
                     type="button"
                     disabled={actionBusy}
                     onClick={() => setConfirmClose(true)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="border border-stone-400 bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-800 hover:bg-stone-100"
                   >
                     Close conversation
                   </button>
@@ -463,14 +463,14 @@ export function InboxTab(props: {
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleControl("close")}
-                      className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800"
+                      className="border border-red-800 bg-red-700 px-3 py-1.5 text-xs font-semibold uppercase text-white hover:bg-red-800"
                     >
                       Confirm close
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmClose(false)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700"
+                      className="border border-stone-400 px-2.5 py-1.5 text-xs text-stone-700"
                     >
                       Cancel
                     </button>
@@ -551,9 +551,9 @@ export function InboxTab(props: {
             </div>
 
             {/* Reply Composer */}
-            <form onSubmit={handleSendReply} className="border-t border-slate-200 bg-white p-3">
+            <form onSubmit={handleSendReply} className="border-t border-stone-300 bg-white p-3">
               {detail.state !== "human" && (
-                <p className="mb-2 text-xs text-slate-500">
+                <p className="mb-2 text-xs text-stone-500">
                   {detail.state === "closed"
                     ? "This conversation is closed."
                     : "Select Take over before sending a reply."}
@@ -566,12 +566,12 @@ export function InboxTab(props: {
                   value={replyDraft}
                   onChange={(e) => setReplyDraft(e.target.value)}
                   placeholder={detail.state === "human" ? "Write a reply as Shop team…" : "Take over to reply"}
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+                  className="flex-1 border border-stone-400 px-3 py-2 text-sm text-stone-900 focus:border-orange-600 focus:outline-none disabled:bg-stone-100"
                 />
                 <button
                   type="submit"
                   disabled={detail.state !== "human" || actionBusy || !replyDraft.trim()}
-                  className="self-end rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="self-end border border-orange-800 bg-orange-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-orange-800 disabled:opacity-50"
                 >
                   Send
                 </button>

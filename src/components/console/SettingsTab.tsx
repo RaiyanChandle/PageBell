@@ -132,8 +132,8 @@ export function SettingsTab(props: {
 
   return (
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6 lg:grid-cols-12">
-      <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
-        <h2 className="text-base font-semibold text-slate-900">Widget appearance & allowed websites</h2>
+      <form onSubmit={handleSave} className="space-y-4 border border-stone-300 bg-white p-6 lg:col-span-7">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-stone-900">Widget appearance & allowed websites</h2>
 
         {error && (
           <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
@@ -259,7 +259,7 @@ export function SettingsTab(props: {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+          className="border border-orange-800 bg-orange-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-orange-800 disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save settings"}
         </button>
@@ -267,9 +267,9 @@ export function SettingsTab(props: {
 
       {/* Right Preview & Tag */}
       <div className="space-y-4 lg:col-span-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Install tag</h3>
-          <p className="mt-1 text-xs text-slate-600">
+        <div className="border border-stone-300 bg-white p-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">Install tag</h3>
+          <p className="mt-1 text-xs text-stone-600">
             Paste this tag before the closing &lt;/body&gt; on any allowed origin above.
           </p>
           <textarea
@@ -277,28 +277,28 @@ export function SettingsTab(props: {
             rows={3}
             value={loaded.scriptTag}
             onFocus={(e) => e.currentTarget.select()}
-            className="mt-2 block w-full rounded-lg border border-slate-300 bg-slate-50 p-2 font-mono text-xs text-slate-900"
+            className="mt-2 block w-full border border-stone-300 bg-stone-50 p-2 font-mono text-xs text-stone-900"
           />
           <div className="mt-2 flex items-center gap-2">
             <button
               type="button"
               onClick={() => void handleCopyTag()}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="border border-stone-400 bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-800 hover:border-orange-600 hover:text-orange-800"
             >
               Copy tag
             </button>
-            {copyStatus && <span className="text-xs text-slate-600">{copyStatus}</span>}
+            {copyStatus && <span className="text-xs text-stone-600">{copyStatus}</span>}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Live preview ({position})</h3>
-          <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div className="border border-stone-300 bg-white p-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">Live preview ({position})</h3>
+          <div className="mt-3 overflow-hidden border border-stone-300">
             <div className="px-4 py-3 text-sm font-semibold text-white" style={{ backgroundColor: color }}>
               {displayName || "Business Name"}
             </div>
-            <div className="bg-slate-50 p-4">
-              <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-800">
+            <div className="bg-stone-50 p-4">
+              <div className="border border-stone-200 bg-white p-3 text-xs text-stone-800">
                 {greeting || "Greeting message"}
               </div>
             </div>
