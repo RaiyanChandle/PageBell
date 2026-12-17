@@ -96,6 +96,7 @@ export async function processAnswerJob(
   let assistantMsgId: string | null = null;
   let assistantSeq: number | null = null;
   const acceptedUnits: Array<{ unitIndex: number; ev: RetrievedEvidence }> = [];
+  const seenUnitIds = new Set<string>();
 
   const commitUnknownOrFailure = (
     kind: "unknown" | "notice",
@@ -286,13 +287,14 @@ export async function processAnswerJob(
       fetchImpl,
       onUnit: (unit, unitIndex) => {
         const ev = evidenceMap.get(unit.id);
-        if (!ev || unit.text !== ev.text) {
+        if (!ev || unit.text !== ev.text || seenUnitIds.has(unit.id)) {
           throw new GeminiProviderError(
             "protocol_error",
             200,
-            "Model unit did not match allowed evidence exactly"
+            "Model unit did not match unique allowed evidence exactly"
           );
         }
+        seenUnitIds.add(unit.id);
 
         const now = Date.now();
         db.transaction(() => {
