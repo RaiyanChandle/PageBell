@@ -177,16 +177,25 @@ export function SettingsTab(props: {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="set-color" className="block text-xs font-medium text-slate-700">
-              Brand color (hex)
+              Brand color
             </label>
-            <input
-              id="set-color"
-              type="text"
-              required
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
-            />
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                id="set-color"
+                type="color"
+                value={/^#[0-9a-f]{6}$/i.test(color) ? color : "#1f4e5f"}
+                onChange={(e) => setColor(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded-lg border border-slate-300 bg-white p-0.5"
+              />
+              <input
+                type="text"
+                aria-label="Brand color hex"
+                required
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
+              />
+            </div>
             {lowContrast && (
               <p className="mt-1 text-xs text-amber-700">
                 Contrast with white text is {contrast?.toFixed(2)}:1 (recommended ≥ 4.5:1).
