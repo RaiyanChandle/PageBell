@@ -8,6 +8,7 @@ import {
   jsonError,
   widgetCorsHeaders,
 } from "@/server/widget/auth";
+import { reconcileStrandedTurn } from "@/server/widget/recovery";
 
 export const dynamic = "force-dynamic";
 
@@ -127,6 +128,8 @@ export async function POST(
               cleanup();
               return;
             }
+
+            reconcileStrandedTurn(streamDb, siteId, conversationId, now);
 
             const rows = streamDb
               .prepare(

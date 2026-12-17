@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getAppConfig } from "@/server/config/env";
+import { checkRateLimit } from "@/server/security/rate-limit";
 import {
   authorizeVisitorSession,
   authorizeWidgetOrigin,
@@ -48,6 +50,26 @@ export async function POST(
     const parsed = HandoverSchema.safeParse(body);
     if (!parsed.success) {
       return jsonError(422, "validation_error", "Invalid handover payload", ctx.originHeader);
+    }
+
+    const config = getAppConfig();
+    const limit = checkRateLimit(ctx.db, {
+      siteId: ctx.site.id,
+      bucket: "widget_handover_sess",
+      rawKey: sess.sessionId,
+      appSecret: config.APP_SECRET,
+      limit: 5,
+      windowMs: 60_000,
+      actionId,
+    });
+    if (!limit.allowed) {
+      return jsonError(
+        429,
+        "rate_limited",
+        `Please wait ${limit.retryAfterSeconds} seconds before trying again.`,
+        ctx.originHeader,
+        { "Retry-After": String(limit.retryAfterSeconds) }
+      );
     }
 
     const result = requestHumanHandover(ctx.db, {

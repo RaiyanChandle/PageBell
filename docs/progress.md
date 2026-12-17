@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [Tasks](task.md) · [Coverage](coverage.md)
 
-**Current state** Day 3 (16 Dec 2026) complete except the live two-browser 10-reply Compose latency measurement in [T33](task.md#t33-complete-human-control-in-both-directions) (pending Docker Desktop & browser run in [T45](task.md#t45-run-the-reviewer-journeys)). Next task is Day 4 [T41](task.md#t41-harden-the-deployment).
+**Current state** Day 4 (17 Dec 2026) complete (`T41`–`T46`, plus `T33` Compose latency verified). Hardened Compose stack is running with baked offline MiniLM model and extra test host. Next task is Day 5 [T51](task.md#t51-challenge-every-safety-claim).
 
 ## Daily status
 
@@ -11,7 +11,7 @@
 | 14 Dec 2026 | [T11](task.md#t11-set-up-the-repository-and-build-checks) through [T16](task.md#t16-write-the-monday-report) | Complete | Day 1 checks & live trace logged | [2026-12-14.md](reports/2026-12-14.md) (awaiting hours confirmation) | Pending |
 | 15 Dec 2026 | [T21](task.md#t21-build-the-local-vector-pipeline) through [T27](task.md#t27-write-the-tuesday-report) | Complete (T25 browser check pending) | T21–T26 tests & live calibration logged | [2026-12-15.md](reports/2026-12-15.md) (awaiting hours confirmation) | Pending |
 | 16 Dec 2026 | [T31](task.md#t31-protect-the-owner-console) through [T37](task.md#t37-write-the-wednesday-report) | Complete (T33 live 10-reply Compose latency pending) | T31–T36 unit/integration & build logged | [2026-12-16.md](reports/2026-12-16.md) (awaiting hours confirmation) | Pending |
-| 17 Dec 2026 | [T41](task.md#t41-harden-the-deployment) through [T46](task.md#t46-write-the-thursday-report) | Not started | None | Missing | Unconfirmed |
+| 17 Dec 2026 | [T41](task.md#t41-harden-the-deployment) through [T46](task.md#t46-write-the-thursday-report) | Complete | Hardened Compose, 23/23 tests & 10-reply latency logged | [2026-12-17.md](reports/2026-12-17.md) (awaiting hours confirmation) | Pending |
 | 18 Dec 2026 | [T51](task.md#t51-challenge-every-safety-claim) through [T56](task.md#t56-write-the-friday-report-and-close-the-week) | Not started | None | Missing | Unconfirmed |
 
 ## Evidence log
@@ -33,6 +33,9 @@ Append one row per meaningful check. Use actual dates and a build ID or commit i
 | 15 Dec 2026 | T27, V17 | Created `docs/reports/2026-12-15.md` | Drafted Tuesday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-15.md` | Candidate review & Day 3 T31 |
 | 16 Dec 2026 | T31–T36, V09–V13 | `npm run typecheck && npm run lint && npm test && npm run build` | Passed: 9/9 test files (20/20 tests including `day3-owner.test.ts`), all 27 App Router routes built; live 10-reply Compose latency check pending Docker/browser | `src/components/console/`, `src/app/api/owner/`, `tests/unit/day3-owner.test.ts` | Run live Compose latency & browser checks in Day 4 |
 | 16 Dec 2026 | T37, V17 | Created `docs/reports/2026-12-16.md` | Drafted Wednesday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-16.md` | Candidate review & Day 4 T41 |
+| 17 Dec 2026 | T41–T44, V14, V15 | `npm run typecheck && npm run lint && npm test && npm run build` | Passed: 10/10 test files (23/23 tests including `day4-hardening.test.ts`), redacted logger, R06 rate limits, stranded-turn recovery, backup/restore & password reset CLIs | `src/server/security/rate-limit.ts`, `src/server/widget/recovery.ts`, `scripts/backup.ts`, `tests/unit/day4-hardening.test.ts` | Verified |
+| 17 Dec 2026 | T33, T45, V09, V11, V16 | `docker compose --profile extra-host up --build -d`, `npx tsx scripts/verify-day4-compose.ts`, `npx tsx scripts/verify-day1-turn.ts` | Passed: 5 containers up with baked `/opt/models`; extra origin `8081` denied -> added -> allowed -> revoked -> denied; 10 owner replies over SSE `median: 200ms`, `max: 201ms` (`<= 2000ms`); live `$18` answer verified | `Dockerfile`, `compose.yaml`, `scripts/verify-day4-compose.ts` | Day 5 T51 adversarial & release rehearsal |
+| 17 Dec 2026 | T46, V17 | Created `docs/reports/2026-12-17.md` | Drafted Thursday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-17.md` | Candidate review & Day 5 T51 |
 
 ## Blockers and carryover
 
