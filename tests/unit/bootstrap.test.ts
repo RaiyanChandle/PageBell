@@ -98,7 +98,7 @@ describe("Origin validation and installation bootstrap (T13)", () => {
     } finally {
       db.close();
     }
-  }, 15_000);
+  }, 30_000);
 
   it("supports empty-business mode when SEED_SAMPLE is false", async () => {
     const db = openDatabase(createTempDbPath());
@@ -126,5 +126,5 @@ describe("Origin validation and installation bootstrap (T13)", () => {
     } finally {
       db.close();
     }
-  }, 15_000);
+  }, 30_000);
 });

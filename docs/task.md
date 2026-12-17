@@ -342,7 +342,7 @@ Rerun the final archive from its README alone. Record the actual cold-install ti
 
 ### T51 Challenge every safety claim
 
-- [ ] Try false prices, unrelated near matches, hidden instructions in articles and PDFs, invented policies and conflicting evidence. Inspect the incremental output. Fix failures, add regression cases and repeat with the selected live model.
+- [x] Try false prices, unrelated near matches, hidden instructions in articles and PDFs, invented policies and conflicting evidence. Inspect the incremental output. Fix failures, add regression cases and repeat with the selected live model.
 
 **Evidence**  
 Record the adversarial results, remaining limitations and actual provider access. No unsafe price may appear at any point in the transcript or stream.
@@ -353,7 +353,7 @@ Record the adversarial results, remaining limitations and actual provider access
 
 ### T52 Review every screen and instruction
 
-- [ ] Check loading, empty, error, mobile and keyboard paths, owner and visitor wording, disclosures and labels. Complete the root README, CHANGELOG and operator recovery instructions. Review dependencies, code and sample copy.
+- [x] Check loading, empty, error, mobile and keyboard paths, owner and visitor wording, disclosures and labels. Complete the root README, CHANGELOG and operator recovery instructions. Review dependencies, code and sample copy.
 
 **Evidence**  
 Save a copy and accessibility review. A second reader can identify install, configuration, usage, troubleshooting, backup and removal from the README alone.
@@ -364,7 +364,7 @@ Save a copy and accessibility review. A second reader can identify install, conf
 
 ### T53 Build the versioned archive
 
-- [ ] Run all quality commands and the authorized live check. Create the release ZIP from an allowlist with an external checksum. Inspect the extracted file tree and check for secrets and private reports.
+- [x] Run all quality commands and the authorized live check. Create the release ZIP from an allowlist with an external checksum. Inspect the extracted file tree and check for secrets and private reports.
 
 **Evidence**  
 Record version, SHA-256, test summary, dependency notices and archive inspection. Rebuild after any source or README fix.
@@ -375,7 +375,7 @@ Record version, SHA-256, test summary, dependency notices and archive inspection
 
 ### T54 Verify the exact release from scratch
 
-- [ ] Install from the archived README on a clean environment. Time the first answer and repeat the real visitor, owner, independent page, new content and human reply journeys. Verify restart and uninstall on disposable data.
+- [x] Install from the archived README on a clean environment. Time the first answer and repeat the real visitor, owner, independent page, new content and human reply journeys. Verify restart and uninstall on disposable data.
 
 **Evidence**  
 Save a sub-15-minute cold result and ten compliant reply measurements, or mark the release blocked. Correct failures, rebuild and repeat on the final hash.
@@ -386,7 +386,7 @@ Save a sub-15-minute cold result and ten compliant reply measurements, or mark t
 
 ### T55 Prepare the reviewer summary
 
-- [ ] Write a concise reviewer summary using measured results, release version, limitations and a candidate-confirmed sharing link. Check candidate-owned submission materials against the portal.
+- [x] Write a concise reviewer summary using measured results, release version, limitations and a candidate-confirmed sharing link. Check candidate-owned submission materials against the portal.
 
 **Evidence**  
 Save `docs/reports/final-summary.md` from the template. Mark missing link or evidence pending. Never claim an upload or submission that did not happen.
@@ -397,7 +397,7 @@ Save `docs/reports/final-summary.md` from the template. Mark missing link or evi
 
 ### T56 Write the Friday report and close the week
 
-- [ ] Reconcile all five reports with the actual record. Write Friday’s fields, state any open issues and use the real post-project next step. Preserve a distinct reviewer summary even if the release is blocked.
+- [x] Reconcile all five reports with the actual record. Write Friday’s fields, state any open issues and use the real post-project next step. Preserve a distinct reviewer summary even if the release is blocked.
 
 **Evidence**  
 Create `docs/reports/2026-12-18.md`, update progress and present the draft and summary for candidate review. Leave submission to the candidate.

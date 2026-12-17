@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [Tasks](task.md) · [Coverage](coverage.md)
 
-**Current state** Day 4 (17 Dec 2026) complete (`T41`–`T46`, plus `T33` Compose latency verified). Hardened Compose stack is running with baked offline MiniLM model and extra test host. Next task is Day 5 [T51](task.md#t51-challenge-every-safety-claim).
+**Current state** Day 5 (18 Dec 2026) complete (`T51`–`T56`). Release `pagebell-v1.0.0.zip` (`SHA-256: 80398a491625e3e89d8b8971cf482a69cbda0ae62a852cbf967850e582dff2f4`) built and verified from clean extraction in `573.6 s`. Daily reports (`2026-12-14.md`–`2026-12-18.md`) and `final-summary.md` are drafted and awaiting candidate hours confirmation and sharing link.
 
 ## Daily status
 
@@ -12,7 +12,7 @@
 | 15 Dec 2026 | [T21](task.md#t21-build-the-local-vector-pipeline) through [T27](task.md#t27-write-the-tuesday-report) | Complete (T25 browser check pending) | T21–T26 tests & live calibration logged | [2026-12-15.md](reports/2026-12-15.md) (awaiting hours confirmation) | Pending |
 | 16 Dec 2026 | [T31](task.md#t31-protect-the-owner-console) through [T37](task.md#t37-write-the-wednesday-report) | Complete (T33 live 10-reply Compose latency pending) | T31–T36 unit/integration & build logged | [2026-12-16.md](reports/2026-12-16.md) (awaiting hours confirmation) | Pending |
 | 17 Dec 2026 | [T41](task.md#t41-harden-the-deployment) through [T46](task.md#t46-write-the-thursday-report) | Complete | Hardened Compose, 23/23 tests & 10-reply latency logged | [2026-12-17.md](reports/2026-12-17.md) (awaiting hours confirmation) | Pending |
-| 18 Dec 2026 | [T51](task.md#t51-challenge-every-safety-claim) through [T56](task.md#t56-write-the-friday-report-and-close-the-week) | Not started | None | Missing | Unconfirmed |
+| 18 Dec 2026 | [T51](task.md#t51-challenge-every-safety-claim) through [T56](task.md#t56-write-the-friday-report-and-close-the-week) | Complete | Adversarial, release ZIP & 573.6s cold rehearsal logged | [2026-12-18.md](reports/2026-12-18.md) & [final-summary.md](reports/final-summary.md) (awaiting hours & link) | Pending |
 
 ## Evidence log
 
@@ -36,6 +36,9 @@ Append one row per meaningful check. Use actual dates and a build ID or commit i
 | 17 Dec 2026 | T41–T44, V14, V15 | `npm run typecheck && npm run lint && npm test && npm run build` | Passed: 10/10 test files (23/23 tests including `day4-hardening.test.ts`), redacted logger, R06 rate limits, stranded-turn recovery, backup/restore & password reset CLIs | `src/server/security/rate-limit.ts`, `src/server/widget/recovery.ts`, `scripts/backup.ts`, `tests/unit/day4-hardening.test.ts` | Verified |
 | 17 Dec 2026 | T33, T45, V09, V11, V16 | `docker compose --profile extra-host up --build -d`, `npx tsx scripts/verify-day4-compose.ts`, `npx tsx scripts/verify-day1-turn.ts` | Passed: 5 containers up with baked `/opt/models`; extra origin `8081` denied -> added -> allowed -> revoked -> denied; 10 owner replies over SSE `median: 200ms`, `max: 201ms` (`<= 2000ms`); live `$18` answer verified | `Dockerfile`, `compose.yaml`, `scripts/verify-day4-compose.ts` | Day 5 T51 adversarial & release rehearsal |
 | 17 Dec 2026 | T46, V17 | Created `docs/reports/2026-12-17.md` | Drafted Thursday 5-field report; hours flagged for candidate confirmation | `docs/reports/2026-12-17.md` | Candidate review & Day 5 T51 |
+| 18 Dec 2026 | T51, V08 | `vitest run tests/unit/day5-adversarial.test.ts`, `npx tsx scripts/verify-day5-adversarial.ts` | Passed: 4/4 deterministic protocol-rejection tests; 5/5 live `gemini-3.5-flash-lite` adversarial prompts abstained (`waiting`) | `tests/unit/day5-adversarial.test.ts`, `scripts/verify-day5-adversarial.ts` | Verified |
+| 18 Dec 2026 | T52–T54, V16 | `npm run typecheck && npm run lint && npm test && npm run build && npm run release`, clean-extract rehearsal | Passed: 11/11 test files (27/27 tests); `dist/pagebell-v1.0.0.zip` (`253097` bytes, SHA-256 `80398a49...dff2f4`); clean-extract Compose install to `$18` cited answer in `573.6 s` | `README.md`, `CHANGELOG.md`, `scripts/build-release.mjs` | Verified |
+| 18 Dec 2026 | T55–T56, V17 | Created `docs/reports/final-summary.md` & `docs/reports/2026-12-18.md` | Drafted reviewer summary & Friday 5-field report; hours & sharing link flagged for candidate confirmation | `docs/reports/final-summary.md`, `docs/reports/2026-12-18.md` | Candidate review & portal submission |
 
 ## Blockers and carryover
 
