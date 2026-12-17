@@ -89,5 +89,21 @@ services:
       web:
         condition: service_healthy
 
+  extra-host:
+    profiles: ["extra-host"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "sample/shop/server.mjs"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      SHOP_HOST: 0.0.0.0
+      SHOP_PORT: 8081
+      SHOP_INDEX: extra.html
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   pagebell_data:

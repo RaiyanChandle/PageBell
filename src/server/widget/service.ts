@@ -1,5 +1,7 @@
 import type { SqliteDatabase } from "@/server/db/connection";
 import { generateId, generateOpaqueToken, sha256Hex } from "@/server/security/crypto";
+import { checkRateLimit } from "@/server/security/rate-limit";
+import { reconcileStrandedTurn } from "@/server/widget/recovery";
 
 export const PROCESSING_DISCLOSURE =
   "AI replies use this shop’s published information. Your question and relevant excerpts are sent to Google Gemini. The shop stores this conversation. Please leave out passwords and payment details.";
@@ -106,6 +108,7 @@ export function getConversationSnapshot(
   sessionId: string,
   conversationId: string
 ) {
+  reconcileStrandedTurn(db, siteId, conversationId);
   return db.transaction(() => {
     const conv = db
       .prepare(
@@ -226,9 +229,10 @@ export type AcceptVisitorMessageResult =
       };
     }
   | {
-      status: 404 | 409;
+      status: 404 | 409 | 429;
       code: string;
       message: string;
+      retryAfterSeconds?: number;
     };
 
 export function acceptVisitorMessage(
@@ -239,12 +243,15 @@ export function acceptVisitorMessage(
     conversationId: string;
     text: string;
     actionId: string;
+    appSecret?: string;
+    clientIp?: string;
+    nowMs?: number;
   }
 ): AcceptVisitorMessageResult {
   const { siteId, sessionId, conversationId, text, actionId } = params;
   const normalizedText = text.trim();
   const digest = sha256Hex(JSON.stringify({ op: "visitor_message", conversationId, text: normalizedText }));
-  const now = Date.now();
+  const now = params.nowMs ?? Date.now();
 
   return db.transaction((): AcceptVisitorMessageResult => {
     const existingAction = db
@@ -310,6 +317,68 @@ export function acceptVisitorMessage(
         code: "turn_busy",
         message: "An answer is already in progress.",
       };
+    }
+
+    // Enforce R06 per-session and per-IP message limits AFTER Idempotency-Key deduplication
+    if (params.appSecret) {
+      const minCheck = checkRateLimit(db, {
+        siteId,
+        bucket: "widget_msg_sess_min",
+        rawKey: sessionId,
+        appSecret: params.appSecret,
+        limit: 10,
+        windowMs: 60_000,
+        actionId,
+        nowMs: now,
+      });
+      if (!minCheck.allowed) {
+        return {
+          status: 429,
+          code: "rate_limited",
+          message: `You can send another message in ${minCheck.retryAfterSeconds} seconds.`,
+          retryAfterSeconds: minCheck.retryAfterSeconds,
+        };
+      }
+
+      const hrCheck = checkRateLimit(db, {
+        siteId,
+        bucket: "widget_msg_sess_hr",
+        rawKey: sessionId,
+        appSecret: params.appSecret,
+        limit: 100,
+        windowMs: 3_600_000,
+        actionId,
+        nowMs: now,
+      });
+      if (!hrCheck.allowed) {
+        return {
+          status: 429,
+          code: "rate_limited",
+          message: `You can send another message in ${hrCheck.retryAfterSeconds} seconds.`,
+          retryAfterSeconds: hrCheck.retryAfterSeconds,
+        };
+      }
+
+      if (params.clientIp) {
+        const ipCheck = checkRateLimit(db, {
+          siteId,
+          bucket: "widget_msg_ip_min",
+          rawKey: params.clientIp,
+          appSecret: params.appSecret,
+          limit: 60,
+          windowMs: 60_000,
+          actionId,
+          nowMs: now,
+        });
+        if (!ipCheck.allowed) {
+          return {
+            status: 429,
+            code: "rate_limited",
+            message: `You can send another message in ${ipCheck.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: ipCheck.retryAfterSeconds,
+          };
+        }
+      }
     }
 
     const messageId = generateId("msg");
@@ -489,6 +558,120 @@ export function acceptVisitorMessage(
           state: "bot" as const,
         };
 
+        db.prepare(
+          `INSERT INTO actions (site_id, principal_type, principal_id, action_id, operation, request_digest, resource_id, result_code, safe_result_json, created_at)
+           VALUES (?, 'visitor', ?, ?, 'visitor_message', ?, ?, 202, ?, ?)`
+        ).run(siteId, sessionId, actionId, digest, messageId, JSON.stringify(responseBody), now);
+
+        return { status: 202, body: responseBody };
+      }
+
+      const activeAnswerJobs = (
+        db
+          .prepare(
+            "SELECT COUNT(*) as c FROM jobs WHERE site_id = ? AND kind = 'answer' AND state IN ('queued', 'running')"
+          )
+          .get(siteId) as { c: number }
+      ).c;
+
+      if (activeAnswerJobs >= 32) {
+        // R06: Full answer queue is an accepted handover without a generation call
+        const replyId = generateId("msg");
+        const replySeq = seq + 1;
+        const replyBody = "I can’t check the answer right now. I’ve sent your question to the team.";
+        const newVersion = conv.control_version + 1;
+
+        db.prepare(
+          `INSERT INTO messages (id, site_id, conversation_id, seq, role, kind, status, body, reply_to_id, created_at, completed_at)
+           VALUES (?, ?, ?, ?, 'assistant', 'notice', 'complete', ?, ?, ?, ?)`
+        ).run(replyId, siteId, conversationId, replySeq, replyBody, messageId, now, now);
+
+        db.prepare(
+          `UPDATE conversations
+           SET state = 'waiting', waiting_reason = 'service_error', control_version = ?, active_turn_id = NULL, next_seq = ?, last_message_at = ?
+           WHERE id = ?`
+        ).run(newVersion, replySeq + 1, now, conversationId);
+
+        db.prepare(
+          `INSERT INTO gaps (id, site_id, conversation_id, visitor_message_id, reason, state, created_at)
+           VALUES (?, ?, ?, ?, 'service_error', 'open', ?)`
+        ).run(generateId("gap"), siteId, conversationId, messageId, now);
+
+        db.prepare(
+          `INSERT INTO events (site_id, conversation_id, audience, type, message_id, control_version, payload_json, created_at)
+           VALUES (?, ?, 'both', 'message.saved', ?, ?, ?, ?)`
+        ).run(
+          siteId,
+          conversationId,
+          messageId,
+          newVersion,
+          JSON.stringify({
+            conversationId,
+            message: {
+              id: messageId,
+              seq,
+              role: "visitor",
+              kind: "text",
+              status: "complete",
+              body: normalizedText,
+              replyToId: null,
+              clientActionId: actionId,
+              createdAt: new Date(now).toISOString(),
+              completedAt: new Date(now).toISOString(),
+              citations: [],
+            },
+          }),
+          now
+        );
+        db.prepare(
+          `INSERT INTO events (site_id, conversation_id, audience, type, message_id, control_version, payload_json, created_at)
+           VALUES (?, ?, 'both', 'answer.final', ?, ?, ?, ?)`
+        ).run(
+          siteId,
+          conversationId,
+          replyId,
+          newVersion,
+          JSON.stringify({
+            conversationId,
+            message: {
+              id: replyId,
+              seq: replySeq,
+              role: "assistant",
+              kind: "notice",
+              status: "complete",
+              body: replyBody,
+              replyToId: messageId,
+              clientActionId: null,
+              createdAt: new Date(now).toISOString(),
+              completedAt: new Date(now).toISOString(),
+              citations: [],
+            },
+          }),
+          now
+        );
+        db.prepare(
+          `INSERT INTO events (site_id, conversation_id, audience, type, control_version, payload_json, created_at)
+           VALUES (?, ?, 'both', 'thread.changed', ?, ?, ?)`
+        ).run(
+          siteId,
+          conversationId,
+          newVersion,
+          JSON.stringify({
+            conversationId,
+            state: "waiting",
+            waitingReason: "service_error",
+            humanRequestedAt: null,
+            controlVersion: newVersion,
+          }),
+          now
+        );
+
+        const responseBody = {
+          messageId,
+          clientActionId: actionId,
+          seq,
+          state: "waiting" as const,
+        };
         db.prepare(
           `INSERT INTO actions (site_id, principal_type, principal_id, action_id, operation, request_digest, resource_id, result_code, safe_result_json, created_at)
            VALUES (?, 'visitor', ?, ?, 'visitor_message', ?, ?, 202, ?, ?)`

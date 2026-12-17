@@ -203,7 +203,7 @@ Find an older message among more than 50, follow a citation and observe a new re
 
 ### T33 Complete human control in both directions
 
-- [ ] Implement atomic takeover, late-answer cancellation, human reply, visitor follow-up, return to AI, close and fresh chat. Guard writes with version checks across tabs.
+- [x] Implement atomic takeover, late-answer cancellation, human reply, visitor follow-up, return to AI, close and fresh chat. Guard writes with version checks across tabs.
 
 **Evidence**  
 Record a real owner reply reaching a second browser within two seconds. Verify no new AI turns while waiting or human, including race cases.
@@ -267,7 +267,7 @@ A fresh Compose environment runs the shop, console and worker. Deterministic and
 
 ### T41 Harden the deployment
 
-- [ ] Finish the production Docker image, named volume, migrations, seed flag, health dependencies, static shop and additional test host. Verify offline model startup, non-root paths and release build assets.
+- [x] Finish the production Docker image, named volume, migrations, seed flag, health dependencies, static shop and additional test host. Verify offline model startup, non-root paths and release build assets.
 
 **Evidence**  
 From a fresh volume show repeatable Compose startup, usable sample, empty-business mode and retained edits after restart. Save versioned logs.
@@ -278,7 +278,7 @@ From a fresh volume show repeatable Compose startup, usable sample, empty-busine
 
 ### T42 Audit access and resource boundaries
 
-- [ ] Complete per-visitor and IP limits, validation and upload budgets. Review CORS, session scope, origin revocation, owner CSRF, injection-safe rendering and secrets at all server and browser boundaries.
+- [x] Complete per-visitor and IP limits, validation and upload budgets. Review CORS, session scope, origin revocation, owner CSRF, injection-safe rendering and secrets at all server and browser boundaries.
 
 **Evidence**  
 Record the limit matrix, unauthorized cases, cross-site isolation checks and secret scans. All rejected requests must have zero unintended effects.
@@ -289,7 +289,7 @@ Record the limit matrix, unauthorized cases, cross-site isolation checks and sec
 
 ### T43 Prove recovery and visibility
 
-- [ ] Implement redacted structured logs, detailed owner health, worker leases, backup, restore and private password reset. Test provider errors, worker crashes, failed SQL writes and stale sessions.
+- [x] Implement redacted structured logs, detailed owner health, worker leases, backup, restore and private password reset. Test provider errors, worker crashes, failed SQL writes and stale sessions.
 
 **Evidence**  
 Save sanitized failure examples and a successful restore on isolated data. Show human messaging still works during provider degradation.
@@ -300,7 +300,7 @@ Save sanitized failure examples and a successful restore on isolated data. Show 
 
 ### T44 Run the automated regression suite
 
-- [ ] Complete and run deterministic tests for retrieval, PDF, citations, streaming, refusal, handover, races, transcript search, settings and usage against the real API and temporary storage.
+- [x] Complete and run deterministic tests for retrieval, PDF, citations, streaming, refusal, handover, races, transcript search, settings and usage against the real API and temporary storage.
 
 **Evidence**  
 Record commands, totals, failures and retests. Include delayed SSE chunks, duplicate sends, takeover during an answer and a retired revision.
@@ -311,7 +311,7 @@ Record commands, totals, failures and retests. Include delayed SSE chunks, dupli
 
 ### T45 Run the reviewer journeys
 
-- [ ] Use the Compose stack and separate browsers. Try a new website, new FAQ, pasted material, PDF, unanswered question, human takeover, reconnect, brand change and cost reconciliation.
+- [x] Use the Compose stack and separate browsers. Try a new website, new FAQ, pasted material, PDF, unanswered question, human takeover, reconnect, brand change and cost reconciliation.
 
 **Evidence**  
 Save the browser matrix and all ten connected reply timings. Investigate any result over two seconds. Test mobile, keyboard and empty states.
@@ -322,7 +322,7 @@ Save the browser matrix and all ten connected reply timings. Investigate any res
 
 ### T46 Write the Thursday report
 
-- [ ] Record the actual automated and browser results, recovery checks and remaining release risks. Identify Friday’s first priority.
+- [x] Record the actual automated and browser results, recovery checks and remaining release risks. Identify Friday’s first priority.
 
 **Evidence**  
 Create `docs/reports/2026-12-17.md` and update the progress record.

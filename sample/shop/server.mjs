@@ -4,6 +4,7 @@ import path from "node:path";
 
 const PORT = Number(process.env.SHOP_PORT || 8080);
 const HOST = process.env.SHOP_HOST || "127.0.0.1";
+const INDEX_FILE = process.env.SHOP_INDEX || "index.html";
 const SHOP_DIR = path.resolve(process.cwd(), "sample", "shop");
 
 const MIME_TYPES = {
@@ -15,7 +16,7 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0] || "/";
-  const relPath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+  const relPath = urlPath === "/" ? INDEX_FILE : urlPath.replace(/^\/+/, "");
   const fullPath = path.resolve(SHOP_DIR, relPath);
 
   if (!fullPath.startsWith(SHOP_DIR) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {

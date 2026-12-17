@@ -37,11 +37,12 @@ export function jsonError(
   status: number,
   code: string,
   message: string,
-  origin?: string | null
+  origin?: string | null,
+  extraHeaders?: Record<string, string>
 ): NextResponse {
   const headers: Record<string, string> = origin
-    ? widgetCorsHeaders(origin)
-    : { "Cache-Control": "no-store", Vary: "Origin" };
+    ? { ...widgetCorsHeaders(origin), ...extraHeaders }
+    : { "Cache-Control": "no-store", Vary: "Origin", ...extraHeaders };
 
   return NextResponse.json(
     {
@@ -53,6 +54,15 @@ export function jsonError(
     },
     { status, headers }
   );
+}
+
+export function getWidgetClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return request.headers.get("x-real-ip")?.trim() || "127.0.0.1";
 }
 
 export function handleWidgetPreflight(request: Request, siteKey: string): NextResponse {

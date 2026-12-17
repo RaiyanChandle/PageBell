@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getAppConfig } from "@/server/config/env";
 import {
   authorizeVisitorSession,
   authorizeWidgetOrigin,
+  getWidgetClientIp,
   handleWidgetPreflight,
   jsonError,
   widgetCorsHeaders,
@@ -43,9 +45,24 @@ export async function POST(
       return jsonError(400, "missing_idempotency_key", "Idempotency-Key header is required", ctx.originHeader);
     }
 
+    const contentLength = Number(request.headers.get("content-length") ?? "0");
+    if (contentLength > 256 * 1024) {
+      return jsonError(413, "payload_too_large", "Request body exceeds 256 KiB limit", ctx.originHeader);
+    }
+
+    let rawText: string;
+    try {
+      rawText = await request.text();
+    } catch {
+      return jsonError(400, "invalid_body", "Could not read request body", ctx.originHeader);
+    }
+    if (Buffer.byteLength(rawText, "utf8") > 256 * 1024) {
+      return jsonError(413, "payload_too_large", "Request body exceeds 256 KiB limit", ctx.originHeader);
+    }
+
     let body: unknown;
     try {
-      body = await request.json();
+      body = JSON.parse(rawText);
     } catch {
       return jsonError(400, "invalid_json", "Invalid JSON body", ctx.originHeader);
     }
@@ -66,16 +83,25 @@ export async function POST(
       );
     }
 
+    const config = getAppConfig();
     const result = acceptVisitorMessage(ctx.db, {
       siteId: ctx.site.id,
       sessionId: sess.sessionId,
       conversationId: parsed.data.conversationId,
       text: trimmed,
       actionId,
+      appSecret: config.APP_SECRET,
+      clientIp: getWidgetClientIp(request),
     });
 
     if (result.status !== 202) {
-      return jsonError(result.status, result.code, result.message, ctx.originHeader);
+      return jsonError(
+        result.status,
+        result.code,
+        result.message,
+        ctx.originHeader,
+        result.retryAfterSeconds ? { "Retry-After": String(result.retryAfterSeconds) } : undefined
+      );
     }
 
     return NextResponse.json(result.body, {
