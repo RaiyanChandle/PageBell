@@ -212,9 +212,9 @@ export function ConsoleApp() {
   ] as const;
 
   return (
-    <div className="flex min-h-screen flex-col bg-stone-100 text-stone-900 md:flex-row">
-      {/* Left Sidebar (Boxy & Orange) */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-stone-300 bg-white md:w-60 md:border-b-0 md:border-r">
+    <div className="flex min-h-screen flex-col bg-stone-100 text-stone-900 md:h-screen md:flex-row md:overflow-hidden">
+      {/* Left Sidebar (Boxy & Orange, locked to viewport on md+) */}
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-stone-300 bg-white md:h-full md:w-60 md:border-b-0 md:border-r">
         <div>
           <div className="flex items-center justify-between border-b border-stone-300 px-4 py-4">
             <div className="flex items-center gap-2.5">
@@ -313,7 +313,7 @@ export function ConsoleApp() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1 md:h-full md:overflow-y-auto">
         {activeTab === "inbox" && (
           <InboxTab
             csrfToken={csrfToken}

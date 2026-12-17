@@ -242,12 +242,12 @@ export function InboxTab(props: {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+    <div className="grid min-h-screen grid-cols-1 md:h-full md:min-h-0 md:overflow-hidden lg:grid-cols-12">
       {/* List Pane */}
       <section
         aria-label="Conversations"
-        className={`border-stone-300 bg-white lg:col-span-4 lg:border-r ${
-          props.selectedConversationId ? "hidden lg:block" : "block"
+        className={`flex flex-col border-stone-300 bg-white md:min-h-0 md:overflow-hidden lg:col-span-4 lg:border-r ${
+          props.selectedConversationId ? "hidden lg:flex" : "flex"
         }`}
       >
         <div className="border-b border-stone-300 p-3">
@@ -290,7 +290,7 @@ export function InboxTab(props: {
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="min-h-0 flex-1 divide-y divide-stone-100 overflow-y-auto">
           {loadingList && list.length === 0 && (
             <p className="p-4 text-sm text-slate-500">Loading conversations…</p>
           )}
@@ -387,7 +387,7 @@ export function InboxTab(props: {
       {/* Transcript Pane */}
       <section
         aria-label="Transcript"
-        className={`flex flex-col bg-slate-50 lg:col-span-8 ${
+        className={`flex min-h-0 flex-col bg-stone-100 md:h-full md:overflow-hidden lg:col-span-8 ${
           props.selectedConversationId ? "flex" : "hidden lg:flex"
         }`}
       >
@@ -486,7 +486,7 @@ export function InboxTab(props: {
             )}
 
             {/* Messages */}
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
               {detail.hasOlder && detail.olderBeforeSeq && (
                 <div className="text-center">
                   <button
@@ -494,7 +494,7 @@ export function InboxTab(props: {
                     onClick={() =>
                       void loadDetail(detail.conversationId, { beforeSeq: detail.olderBeforeSeq! })
                     }
-                    className="rounded border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                    className="border border-stone-400 bg-white px-3 py-1 text-xs font-semibold text-stone-700"
                   >
                     Load earlier messages
                   </button>
@@ -503,42 +503,67 @@ export function InboxTab(props: {
 
               {detail.messages.map((m) => {
                 const isHighlighted = props.aroundMessageId === m.id;
-                const speakerLabel =
-                  m.role === "visitor"
-                    ? "Visitor"
-                    : m.role === "owner"
-                      ? "Shop team"
-                      : m.role === "system"
-                        ? "System"
-                        : "AI assistant";
+                if (m.role === "system") {
+                  return (
+                    <div key={m.id} className="flex justify-center py-0.5">
+                      <div
+                        className={`border px-3 py-1 text-center text-[11px] font-medium ${
+                          isHighlighted
+                            ? "border-amber-500 bg-amber-50 text-stone-900"
+                            : "border-stone-300 bg-stone-200/70 text-stone-700"
+                        }`}
+                      >
+                        <span>{m.body}</span>
+                        <span className="ml-2 font-mono text-[10px] text-stone-500">
+                          {formatLocalTime(m.createdAt, props.timezone)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const isVisitor = m.role === "visitor";
+                const isOwner = m.role === "owner";
+                const speakerLabel = isVisitor
+                  ? "Visitor"
+                  : isOwner
+                    ? "Shop team"
+                    : "AI assistant";
+
+                const cardClasses = isHighlighted
+                  ? "border-amber-500 border-2 bg-amber-50"
+                  : isVisitor
+                    ? "mr-auto max-w-[82%] border border-stone-400 border-l-4 border-l-stone-800 bg-white"
+                    : isOwner
+                      ? "ml-auto max-w-[82%] border border-emerald-400 border-r-4 border-r-emerald-700 bg-emerald-50/70"
+                      : "ml-auto max-w-[82%] border border-orange-300 border-r-4 border-r-orange-600 bg-orange-50/60";
+
+                const badgeClasses = isVisitor
+                  ? "bg-stone-800 text-white"
+                  : isOwner
+                    ? "bg-emerald-800 text-white"
+                    : "bg-orange-700 text-white";
 
                 return (
-                  <div
-                    key={m.id}
-                    className={`rounded-lg border p-3 ${
-                      isHighlighted
-                        ? "border-amber-400 bg-amber-50"
-                        : m.role === "owner"
-                          ? "border-slate-300 bg-white"
-                          : m.role === "system"
-                            ? "border-slate-200 bg-slate-100"
-                            : "border-slate-200 bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                      <span className="font-semibold text-slate-700">{speakerLabel}</span>
-                      <span>{formatLocalTime(m.createdAt, props.timezone)}</span>
+                  <div key={m.id} className={`p-3 ${cardClasses}`}>
+                    <div className="flex items-center justify-between gap-3 text-[11px] text-stone-500">
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeClasses}`}>
+                        {speakerLabel}
+                      </span>
+                      <span className="font-mono text-[10px]">
+                        {formatLocalTime(m.createdAt, props.timezone)}
+                      </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{m.body}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-stone-900">{m.body}</p>
                     {m.citations.length > 0 && (
-                      <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+                      <div className="mt-2 space-y-1 border-t border-stone-200 pt-2">
                         {m.citations.map((c) => (
-                          <details key={c.unitIndex} className="text-xs text-slate-600">
-                            <summary className="cursor-pointer font-medium text-slate-700">
+                          <details key={c.unitIndex} className="text-xs text-stone-600">
+                            <summary className="cursor-pointer font-semibold text-stone-800">
                               {c.title} (rev {c.revision}
                               {c.page ? `, Page ${c.page}` : ""})
                             </summary>
-                            <p className="mt-1 border-l-2 border-slate-300 pl-2 text-slate-600">
+                            <p className="mt-1 border-l-2 border-orange-500 pl-2 text-stone-700">
                               {c.excerpt}
                             </p>
                           </details>
