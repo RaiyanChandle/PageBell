@@ -22,5 +22,6 @@ models/Xenova/
 test-results/
 playwright-report/
 artifacts/
+docs/
 docs/reports/20*.md
 docs/reports/final-summary.md
