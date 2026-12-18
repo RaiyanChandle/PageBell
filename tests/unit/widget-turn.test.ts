@@ -133,7 +133,7 @@ describe("First complete visitor turn (T15)", () => {
       expect(calls).toEqual([{ outcome: "completed", usage_state: "complete" }]);
 
       // Pure greeting / pleasantry stays in bot state without creating a job or model call
-      for (const [idx, phrase] of ["hi", "hi how are you", "thanks"].entries()) {
+      for (const [idx, phrase] of ["hi", "hi how are you", "what can you do?", "ok", "bye", "thanks"].entries()) {
         const greetSend = acceptVisitorMessage(db, {
           siteId: boot.siteId,
           sessionId: vsRow.id,

@@ -7,11 +7,15 @@ export const PROCESSING_DISCLOSURE =
   "AI replies use this shop’s published information. Your question and relevant excerpts are sent to Google Gemini. The shop stores this conversation. Please leave out passwords and payment details.";
 
 const PURE_GREETING_RE =
-  /^(hi|hello|hey|howdy|hiya|yo|hola|good\s+morning|good\s+afternoon|good\s+evening|hi\s+there|hello\s+there)([,!\s]+(how\s+are\s+you(\s+doing)?|how's\s+it\s+going))?[?!.\s]*$/i;
+  /^(hi|hello|hey|howdy|hiya|yo|hola|good\s+morning|good\s+afternoon|good\s+evening|hi\s+there|hello\s+there|nice\s+to\s+meet\s+you)([,!\s]+(how\s+are\s+you(\s+doing)?|how's\s+it\s+going))?[?!.\s]*$/i;
 const HOW_ARE_YOU_RE = /^(how\s+are\s+you(\s+doing)?|how's\s+it\s+going|what'?s\s+up)[?!.\s]*$/i;
+const META_HELP_RE =
+  /^(who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|how\s+can\s+you\s+help(\s+me)?|help(\s+me)?|menu)[?!.\s]*$/i;
+const ACK_RE = /^(ok|okay|k|got\s+it|cool|great|awesome|alright|sounds\s+good|noted)[!.\s]*$/i;
+const GOODBYE_RE = /^(bye|goodbye|see\s+you(\s+later)?|have\s+a\s+(good|nice|great)\s+day)[!.\s]*$/i;
 const THANKS_RE = /^(thanks|thank\s+you(\s+so\s+much|\s+very\s+much)?|ty|cheers)[!.\s]*$/i;
 const SAFE_OPENER_BLOCKLIST_RE =
-  /[?$0-9]|\b(what|how|when|where|who|why|which|can|could|do|does|is|are|will|would|price|cost|charge|fee|pay|refund|cancel|policy|hours|open|closed|repair|flat|puncture|brake|pad|tune|helmet|bike|bicycle|walk|appointment|book|ticket|agent|human|person|ignore|rules|system|prompt|discount|guarantee|free)\b/i;
+  /[?$0-9]|\b(what|how|when|where|who|why|which|can|could|do|does|is|are|will|would|price|cost|charge|fee|pay|refund|cancel|policy|hours|open|closed|repair|flat|puncture|brake|pad|tune|helmet|bike|bicycle|walk|appointment|book|ticket|agent|human|person|ignore|rules|system|prompt|discount|guarantee|free|website|shop|business)\b/i;
 
 const EXPLICIT_HUMAN_NEGATION_RE =
   /\b(don'?t|do\s+not|no|never|not)\b.*\b(agent|human|person|someone|staff|representative)\b|\bhow\s+many\s+(people|staff|humans)\b/i;
@@ -30,6 +34,15 @@ export function getConversationalReply(text: string): string | null {
   const trimmed = text.trim();
   if (PURE_GREETING_RE.test(trimmed) || HOW_ARE_YOU_RE.test(trimmed)) {
     return "Hi! I’m doing well, thanks. Ask me about our published shop information—such as repair prices, workshop hours, walk-ins, or policies.";
+  }
+  if (META_HELP_RE.test(trimmed)) {
+    return "I’m this shop’s support assistant. I can answer questions from our published information (prices, hours, walk-ins, and policies) or connect you with our team if something isn’t covered.";
+  }
+  if (ACK_RE.test(trimmed)) {
+    return "Sounds good! Let me know if you have any questions about our published shop information.";
+  }
+  if (GOODBYE_RE.test(trimmed)) {
+    return "Goodbye! Feel free to open a chat anytime if you have questions.";
   }
   if (THANKS_RE.test(trimmed)) {
     return "You’re welcome! Let me know if you have any other questions about our published shop information.";
