@@ -90,6 +90,15 @@ To test a second origin (`http://127.0.0.1:8081`) locally:
 
 If the host website uses a Content Security Policy (CSP), allow your PageBell app origin in `script-src` and `connect-src`.
 
+### Embedding on a local website in another folder
+1. **Serve the folder over HTTP** (do not open the `.html` file via `file://`, because browsers send `Origin: null` which PageBell rejects):
+   ```sh
+   python -m http.server 8090
+   ```
+   *(or `npx http-server -p 8090`)*
+2. In the PageBell Owner Console (**Settings → Allowed website origins**), add `http://localhost:8090` (or `http://127.0.0.1:8090` matching your browser URL) and click **Save settings**.
+3. Paste the `<script defer src="http://localhost:3000/widget.js" data-site="alder"></script>` tag before `</body>` in your HTML file and open `http://localhost:8090`.
+
 ---
 
 ## Operations, Backups & Maintenance
